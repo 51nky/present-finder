@@ -350,7 +350,7 @@ function clean(r) { if (!r || typeof r !== 'object' || !['intro', 'q', 'analyse'
   const ans = Array.isArray(r.ans) ? r.ans.slice(0, QS.length).map((v, i) => okA(v) && v < QS[i].opts.length ? v : 0) : []; if (r.step === 'q' && ans.length >= QS.length) return null; return { gid: r.gid, step: r.step, ans, pick: okA(r.pick) ? r.pick : null, t: r.t }; }
 let seen = 0, gid = null, heard = 0, idleT = 0, joinT = 0;
 function onRemote(p) { if (p.t <= seen || Date.now() - p.t > 4 * 60000) return;            /* old news */
-  if (p.gid !== gid && S.step !== 'wait' && Date.now() - heard < 60000) return;              /* one player at a time */
+  if (p.gid !== gid && (p.step === 'match' || (['q', 'analyse', 'match'].includes(S.step) && Date.now() - heard < 45000))) return;   /* a game in progress is protected; a title screen left open is not */
   seen = p.t; gid = p.gid; heard = Date.now(); clearTimeout(idleT); idleT = setTimeout(() => { S = { step: 'wait', ans: [] }; render(); }, 5 * 60000);
   const show = () => { const q = S.step === 'q' && p.step === 'q' && S.ans.length === p.ans.length; if (q) { if (p.pick !== null && p.pick < QS[p.ans.length].opts.length) react(p.pick); return; } if (S.step === p.step && p.step !== 'q') return; S = { step: p.step, ans: p.ans, pick: null }; render(); };
   clearTimeout(joinT);
